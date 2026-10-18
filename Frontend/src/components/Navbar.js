@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { getRole, getUserEmail } from "../utils/auth";
 import { adminService, authService } from "../services/apiService";
+import PremiumModal from "./PremiumModal";
 import "../styles/navbar.css";
 
 const Navbar = ({ onOpenProfile }) => {
@@ -17,6 +18,10 @@ const Navbar = ({ onOpenProfile }) => {
   );
   const [announcement, setAnnouncement] = useState("");
   const [bannerDismissed, setBannerDismissed] = useState(false);
+  const [showPremiumModal, setShowPremiumModal] = useState(false);
+  const [isPremium, setIsPremium] = useState(
+    () => localStorage.getItem("isPremium") === "true"
+  );
 
   // Sync role with server and listen for role updates
   useEffect(() => {
@@ -209,6 +214,31 @@ const Navbar = ({ onOpenProfile }) => {
             </NavLink>
           )}
 
+          {/* Pro Subscription Badge / Upgrade Button */}
+          <button
+            onClick={() => setShowPremiumModal(true)}
+            type="button"
+            className="btn-pro-nav"
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: "0.35rem",
+              background: isPremium ? "linear-gradient(135deg, #f59e0b, #d97706)" : "rgba(245, 158, 11, 0.12)",
+              color: isPremium ? "#000" : "#fbbf24",
+              border: "1px solid rgba(245, 158, 11, 0.4)",
+              borderRadius: "20px",
+              padding: "0.38rem 0.8rem",
+              fontSize: "0.82rem",
+              fontWeight: 800,
+              cursor: "pointer",
+              transition: "all 0.2s",
+              boxShadow: isPremium ? "0 0 12px rgba(245, 158, 11, 0.4)" : "none",
+            }}
+            title={isPremium ? "JobHub Pro Active Member" : "Upgrade to JobHub Pro"}
+          >
+            <span>{isPremium ? "⭐ PRO" : "👑 Go Pro"}</span>
+          </button>
+
           {/* Single Circular Avatar Button for Profile & Live Resume Watch */}
           <button
             onClick={handleProfileClick}
@@ -225,6 +255,16 @@ const Navbar = ({ onOpenProfile }) => {
         </div>
       </div>
     </nav>
+
+    {/* JobHub Pro Subscription Modal with Razorpay Test Checkout */}
+    <PremiumModal
+      isOpen={showPremiumModal}
+      onClose={() => setShowPremiumModal(false)}
+      onSuccess={() => {
+        setIsPremium(true);
+        window.dispatchEvent(new Event("jobhub_premium_updated"));
+      }}
+    />
     </>
   );
 };

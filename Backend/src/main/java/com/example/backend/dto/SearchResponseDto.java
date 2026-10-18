@@ -55,6 +55,12 @@ public class SearchResponseDto {
     @JsonProperty("remoteJobsCount")
     private int remoteJobsCount;
 
+    @JsonProperty("premiumAlert")
+    private boolean premiumAlert;
+
+    @JsonProperty("premiumAlertMessage")
+    private String premiumAlertMessage;
+
     @JsonProperty("query")
     private QueryMetaDto query;
 

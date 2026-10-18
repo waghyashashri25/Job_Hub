@@ -66,6 +66,7 @@ public class SecurityConfig {
                 .requestMatchers("/api/jobs/create", "/api/jobs/aggregate").hasRole("ADMIN")
                 .requestMatchers("/api/jobs/**").hasAnyRole("USER", "ADMIN", "RECRUITER")
                 .requestMatchers("/api/users/**").hasAnyRole("USER", "ADMIN", "RECRUITER")
+                .requestMatchers("/api/payment/**").hasAnyRole("USER", "ADMIN", "RECRUITER")
                 .anyRequest().authenticated()
             )
             .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);

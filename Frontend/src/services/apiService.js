@@ -305,3 +305,12 @@ export const careerService = {
     axiosInstance.get(`/career/interview-prep/${jobId}`, { params: { skills } }),
 };
 
+export const paymentService = {
+  createOrder: (plan = "MONTHLY") =>
+    axiosInstance.post(`/payment/create-order?plan=${plan}`),
+  verifyPayment: (paymentData) =>
+    axiosInstance.post("/payment/verify", paymentData),
+  getSubscriptionStatus: () =>
+    axiosInstance.get("/payment/status"),
+};
+

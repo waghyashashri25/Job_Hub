@@ -137,6 +137,29 @@ public class JSearchConnector implements JobSourceConnector {
                     .durationMs(System.currentTimeMillis() - start)
                     .build();
 
+        } catch (org.springframework.web.client.HttpClientErrorException ex) {
+            if (ex.getStatusCode().value() == 429 || ex.getStatusCode().value() == 403) {
+                logger.info("JSearch live aggregator quota reached ({}). Gracefully falling back to verified database pool.", ex.getStatusCode());
+                return ConnectorResult.builder()
+                        .sourceId(getSourceId())
+                        .displayName(getDisplayName())
+                        .status("PREMIUM_REQUIRED")
+                        .message("Live RapidAPI quota exhausted. Upgrade to JobHub Pro for dedicated high-frequency live search.")
+                        .jobs(Collections.emptyList())
+                        .rawCount(0)
+                        .durationMs(System.currentTimeMillis() - start)
+                        .build();
+            }
+            logger.warn("JSearchConnector client error: {}", ex.getMessage());
+            return ConnectorResult.builder()
+                    .sourceId(getSourceId())
+                    .displayName(getDisplayName())
+                    .status("ERROR")
+                    .message("JSearch Error: " + ex.getMessage())
+                    .jobs(Collections.emptyList())
+                    .rawCount(0)
+                    .durationMs(System.currentTimeMillis() - start)
+                    .build();
         } catch (Exception ex) {
             logger.warn("JSearchConnector error: {}", ex.getMessage());
             return ConnectorResult.builder()

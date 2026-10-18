@@ -44,6 +44,15 @@ public class User {
     @Column(nullable = false)
     private Boolean jobAlertsEnabled = true;
 
+    @Column(name = "is_premium", nullable = false)
+    private Boolean isPremium = false;
+
+    @Column(name = "subscription_plan")
+    private String subscriptionPlan = "FREE";
+
+    @Column(name = "subscription_expiry")
+    private java.time.LocalDateTime subscriptionExpiry;
+
     /**
      * User skills stored as comma-separated string
      * Example: "Java, Spring Boot, React, MySQL"
@@ -122,6 +131,12 @@ public class User {
         }
         if (this.experience == null) {
             this.experience = 0;
+        }
+        if (this.isPremium == null) {
+            this.isPremium = false;
+        }
+        if (this.subscriptionPlan == null || this.subscriptionPlan.isBlank()) {
+            this.subscriptionPlan = "FREE";
         }
     }
 }

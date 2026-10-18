@@ -271,6 +271,9 @@ public class SearchService {
         boolean hasNext = targetPage < totalPages - 1;
         boolean hasPrevious = targetPage > 0;
 
+        boolean hasPremiumAlert = sourceStatuses.values().stream()
+                .anyMatch(s -> "PREMIUM_REQUIRED".equalsIgnoreCase(s) || "QUOTA_EXCEEDED".equalsIgnoreCase(s));
+
         SearchResponseDto response = SearchResponseDto.builder()
                 .jobs(pageJobs)
                 .totalElements(totalElements)
@@ -283,6 +286,8 @@ public class SearchService {
                 .sourceStats(sourceStats)
                 .sourceStatuses(sourceStatuses)
                 .remoteJobsCount(matchingRemoteCount)
+                .premiumAlert(hasPremiumAlert)
+                .premiumAlertMessage(hasPremiumAlert ? "Unlock Real-Time Global Job Feeds & Instant AI Job Alerts with JobHub Pro!" : null)
                 .query(QueryMetaDto.builder()
                         .keyword(keyword)
                         .location(location)

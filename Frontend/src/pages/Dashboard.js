@@ -16,6 +16,7 @@ import PlatformsTab from "../components/tabs/PlatformsTab";
 import WorkplaceJobsTab from "../components/tabs/WorkplaceJobsTab";
 import InternshipsTab from "../components/tabs/InternshipsTab";
 import SkillsInput from "../components/SkillsInput";
+import PremiumModal from "../components/PremiumModal";
 import "../styles/dashboard-layout.css";
 
 const Dashboard = () => {
@@ -28,6 +29,7 @@ const Dashboard = () => {
   const [applications, setApplications] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [showUpgradeModal, setShowUpgradeModal] = useState(false);
   const [sources, setSources] = useState([]);
   const [userSkills, setUserSkills] = useState([]);
   const [showSkillsInput, setShowSkillsInput] = useState(false);
@@ -334,6 +336,52 @@ const Dashboard = () => {
             </div>
           )}
 
+          {/* Pro Upgrade Callout Banner */}
+          {searchMeta?.premiumAlert && (
+            <div
+              style={{
+                background: "linear-gradient(90deg, rgba(79, 70, 229, 0.18) 0%, rgba(245, 158, 11, 0.18) 100%)",
+                border: "1px solid rgba(245, 158, 11, 0.4)",
+                borderRadius: "12px",
+                padding: "0.85rem 1.4rem",
+                margin: "0 0 1.2rem 0",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                flexWrap: "wrap",
+                gap: "0.8rem",
+              }}
+            >
+              <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
+                <span style={{ fontSize: "1.5rem" }}>👑</span>
+                <div>
+                  <strong style={{ color: "#ffffff", fontSize: "0.95rem" }}>
+                    Unlock Real-Time Global Job Feeds with JobHub Pro
+                  </strong>
+                  <p style={{ margin: 0, color: "#94a3b8", fontSize: "0.82rem" }}>
+                    {searchMeta.premiumAlertMessage || "Access real-time live aggregations from LinkedIn & Indeed, AI ATS score, and direct recruiter reach."}
+                  </p>
+                </div>
+              </div>
+              <button
+                onClick={() => setShowUpgradeModal(true)}
+                style={{
+                  background: "linear-gradient(135deg, #f59e0b, #d97706)",
+                  color: "#000",
+                  fontWeight: 800,
+                  fontSize: "0.85rem",
+                  padding: "0.5rem 1.1rem",
+                  borderRadius: "8px",
+                  border: "none",
+                  cursor: "pointer",
+                  boxShadow: "0 2px 10px rgba(245, 158, 11, 0.35)",
+                }}
+              >
+                Upgrade to Pro ⭐
+              </button>
+            </div>
+          )}
+
           {/* Tab Navigation */}
           <div className="dashboard-tabs">
             <nav className="tab-navigation">
@@ -535,6 +583,15 @@ const Dashboard = () => {
           </div>
         </>
       )}
+
+      {/* Subscription Checkout Modal */}
+      <PremiumModal
+        isOpen={showUpgradeModal}
+        onClose={() => setShowUpgradeModal(false)}
+        onSuccess={() => {
+          if (fetchAllJobs) fetchAllJobs();
+        }}
+      />
     </div>
   );
 };
