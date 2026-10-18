@@ -3,9 +3,11 @@ import axios from "axios";
 const API_BASE_URL =
   process.env.REACT_APP_API_URL || "http://localhost:8080/api";
 
+const API_TIMEOUT = Number(process.env.REACT_APP_API_TIMEOUT) || 60000;
+
 const axiosInstance = axios.create({
   baseURL: API_BASE_URL,
-  timeout: 15000,
+  timeout: API_TIMEOUT,
   headers: {
     "Content-Type": "application/json",
   },

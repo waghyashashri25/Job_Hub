@@ -22,14 +22,41 @@ public class AuthenticJobSeeder implements CommandLineRunner {
 
     private static final Logger logger = LoggerFactory.getLogger(AuthenticJobSeeder.class);
     private final JobRepository jobRepository;
+    private final javax.sql.DataSource dataSource;
+    private final org.springframework.jdbc.core.JdbcTemplate jdbcTemplate;
 
-    public AuthenticJobSeeder(JobRepository jobRepository) {
+    public AuthenticJobSeeder(JobRepository jobRepository, javax.sql.DataSource dataSource, org.springframework.jdbc.core.JdbcTemplate jdbcTemplate) {
         this.jobRepository = jobRepository;
+        this.dataSource = dataSource;
+        this.jdbcTemplate = jdbcTemplate;
     }
 
     @Override
     public void run(String... args) {
         try {
+            long initialCount = jobRepository.count();
+            if (initialCount < 100) {
+                try {
+                    org.springframework.core.io.Resource resource = new org.springframework.core.io.ClassPathResource("init-db.sql");
+                    if (resource.exists()) {
+                        logger.info("Database job count is {} (< 100). Auto-seeding comprehensive dataset from classpath:init-db.sql...", initialCount);
+                        org.springframework.jdbc.datasource.init.ResourceDatabasePopulator populator =
+                                new org.springframework.jdbc.datasource.init.ResourceDatabasePopulator(false, true, "UTF-8", resource);
+                        populator.execute(dataSource);
+                        logger.info("Successfully executed init-db.sql. Total jobs in database now: {}", jobRepository.count());
+
+                        try {
+                            jdbcTemplate.execute("SELECT setval('jobs_id_seq', (SELECT COALESCE(MAX(id), 1) FROM jobs))");
+                        } catch (Exception ignored) {}
+
+                        try {
+                            jdbcTemplate.execute("UPDATE jobs SET fingerprint = MD5(LOWER(REGEXP_REPLACE(title || '|' || company || '|' || location, '[^a-zA-Z0-9|]', '', 'g'))) WHERE fingerprint IS NULL OR fingerprint = ''");
+                        } catch (Exception ignored) {}
+                    }
+                } catch (Exception ex) {
+                    logger.warn("Automatic SQL seed notice: {}", ex.getMessage());
+                }
+            }
             // Remove legacy "Corporate Verified" records to upgrade to job portal sources
             List<Job> corpJobs = jobRepository.findAll().stream()
                     .filter(j -> "Corporate Verified".equalsIgnoreCase(j.getSource()))

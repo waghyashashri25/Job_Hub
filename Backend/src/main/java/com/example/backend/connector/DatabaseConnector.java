@@ -57,7 +57,19 @@ public class DatabaseConnector implements JobSourceConnector {
                 if (locationNormalizer.isWorldwideQuery(location) || locationNormalizer.isAllIndiaQuery(location) || locationNormalizer.isExplicitRemoteQuery(location)) {
                     matchedDb = jobRepository.searchByKeywordFlexible(keyword.trim(), pageable).getContent();
                 } else {
-                    matchedDb = jobRepository.searchByKeywordAndLocation(keyword.trim(), location.trim(), pageable).getContent();
+                    matchedDb = new ArrayList<>(jobRepository.searchByKeywordAndLocation(keyword.trim(), location.trim(), pageable).getContent());
+                    if (matchedDb.size() < 12) {
+                        List<Job> flexJobs = jobRepository.searchByKeywordFlexible(keyword.trim(), pageable).getContent();
+                        Set<Long> existingIds = matchedDb.stream().map(Job::getId).filter(java.util.Objects::nonNull).collect(java.util.stream.Collectors.toSet());
+                        for (Job fj : flexJobs) {
+                            if (fj.getId() != null && existingIds.add(fj.getId())) {
+                                if (locationNormalizer.isRemoteJob(fj.getLocation()) || locationNormalizer.isAllIndiaQuery(fj.getLocation())) {
+                                    matchedDb.add(fj);
+                                }
+                            }
+                            if (matchedDb.size() >= 25) break;
+                        }
+                    }
                 }
             } else if (hasKw) {
                 matchedDb = jobRepository.searchByKeywordFlexible(keyword.trim(), pageable).getContent();
