@@ -14,6 +14,8 @@ const JobsTab = ({
   onSaveJob,
   onApply,
   userSkills = [],
+  platforms,
+  platformLinks,
 }) => {
   const [keyword, setKeyword] = useState("");
   const [location, setLocation] = useState("");
@@ -205,6 +207,70 @@ const JobsTab = ({
               userSkills={userSkills}
             />
           ))}
+        </div>
+      ) : !loading && !isSearching && lastSearch.keyword ? (
+        <div className="fallback-state" style={{ marginTop: "2rem" }}>
+          <h3 style={{ marginBottom: "1.5rem" }}>
+            No direct matches found. Browse opportunities across platforms:
+          </h3>
+          <div className="jobs-grid">
+            {platforms &&
+              platforms.map((platform) => {
+                // We generate a fallback card for each platform
+                const queryDesc = `${lastSearch.keyword} Jobs on ${platform.name} ${lastSearch.location ? `in ${lastSearch.location}` : ""}`;
+                const link =
+                  platformLinks && platformLinks[platform.name]
+                    ? platformLinks[platform.name]
+                    : platform.baseUrl;
+                return (
+                  <div
+                    key={platform.name}
+                    className="job-card"
+                    style={{
+                      padding: "1.5rem",
+                      border: "1px solid #7082ff38",
+                      borderRadius: "12px",
+                      background: "white",
+                    }}
+                  >
+                    <div className="job-card-header">
+                      <h2 className="job-title" style={{ fontSize: "1.1rem" }}>
+                        {queryDesc}
+                      </h2>
+                      <span
+                        className="job-platform"
+                        style={{
+                          display: "inline-block",
+                          marginTop: "0.5rem",
+                          padding: "0.3rem 0.6rem",
+                          background: "#f0f4ff",
+                          color: "#4a63ff",
+                          borderRadius: "4px",
+                          fontSize: "0.8rem",
+                          fontWeight: "600",
+                        }}
+                      >
+                        {platform.name}
+                      </span>
+                    </div>
+                    <div
+                      className="job-card-actions"
+                      style={{ marginTop: "1.5rem" }}
+                    >
+                      <button
+                        className="btn btn-primary"
+                        style={{ width: "100%" }}
+                        onClick={() =>
+                          window.open(link, "_blank", "noopener,noreferrer")
+                        }
+                      >
+                        View Jobs
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+          </div>
         </div>
       ) : !loading && !isSearching ? (
         <div className="empty-state">

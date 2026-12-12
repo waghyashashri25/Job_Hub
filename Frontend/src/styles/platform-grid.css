@@ -144,26 +144,26 @@
   }
 }
 
-/* Desktop - 2 columns (bigger cards) */
+/* Desktop - 4 columns */
 @media (min-width: 1024px) {
   .platform-grid {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 2.5rem;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1.5rem;
   }
 }
 
-/* Large Desktop - 3 columns */
+/* Large Desktop - 5 columns */
 @media (min-width: 1400px) {
   .platform-grid {
-    grid-template-columns: repeat(3, 1fr);
-    gap: 2.5rem;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 1.5rem;
   }
 }
 
 @media (min-width: 1800px) {
   .platform-grid {
-    grid-template-columns: repeat(4, 1fr);
-    gap: 2.5rem;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 1.5rem;
   }
 }
 
@@ -208,15 +208,15 @@
 /* Responsive card padding */
 @media (min-width: 768px) {
   .platform-card {
-    padding: 3rem 2.5rem;
-    min-height: 400px;
+    padding: 2rem 1.5rem;
+    min-height: 320px;
   }
 }
 
 @media (min-width: 1024px) {
   .platform-card {
-    padding: 3.5rem 3rem;
-    min-height: 420px;
+    padding: 2rem 1.5rem;
+    min-height: 320px;
   }
 }
 

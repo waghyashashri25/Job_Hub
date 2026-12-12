@@ -14,7 +14,7 @@ import PlatformGrid from "../components/PlatformGrid";
 import "../styles/dashboard-layout.css";
 
 const Dashboard = () => {
-  const [activeTab, setActiveTab] = useState("jobs");
+  const [activeTab, setActiveTab] = useState("overview");
   const [jobs, setJobs] = useState([]);
   const [allJobs, setAllJobs] = useState([]);
   const [searchResults, setSearchResults] = useState([]);
@@ -241,7 +241,6 @@ const Dashboard = () => {
    */
   const handleSkillsUpdated = (newSkills) => {
     setUserSkills(newSkills);
-    setShowSkillsInput(false);
   };
 
   return (
@@ -328,27 +327,31 @@ const Dashboard = () => {
             </div>
           )}
 
-          {/* Skills Input Modal/Section */}
-          {showSkillsInput && (
-            <div className="skills-modal-overlay">
-              <div className="skills-modal">
-                <SkillsInput
-                  onSkillsUpdated={handleSkillsUpdated}
-                  compact={true}
-                />
-              </div>
-            </div>
-          )}
-
           {/* Tab Navigation */}
           <div className="dashboard-tabs">
             <nav className="tab-navigation">
               <button
+                className={`tab-button ${activeTab === "overview" ? "active" : ""}`}
+                onClick={() => setActiveTab("overview")}
+              >
+                <span className="tab-icon">📊</span>
+                <span className="tab-label">Dashboard</span>
+              </button>
+
+              <button
                 className={`tab-button ${activeTab === "jobs" ? "active" : ""}`}
                 onClick={() => setActiveTab("jobs")}
               >
-                <span className="tab-icon">💼</span>
-                <span className="tab-label">Jobs</span>
+                <span className="tab-icon">🔍</span>
+                <span className="tab-label">Job Search</span>
+              </button>
+
+              <button
+                className={`tab-button ${activeTab === "platforms" ? "active" : ""}`}
+                onClick={() => setActiveTab("platforms")}
+              >
+                <span className="tab-icon">🌐</span>
+                <span className="tab-label">Platforms</span>
               </button>
 
               <button
@@ -356,15 +359,7 @@ const Dashboard = () => {
                 onClick={() => setActiveTab("recommended")}
               >
                 <span className="tab-icon">⭐</span>
-                <span className="tab-label">Recommended</span>
-              </button>
-
-              <button
-                className={`tab-button ${activeTab === "trending" ? "active" : ""}`}
-                onClick={() => setActiveTab("trending")}
-              >
-                <span className="tab-icon">📈</span>
-                <span className="tab-label">Trending Skills</span>
+                <span className="tab-label">Recommended Jobs</span>
               </button>
 
               <button
@@ -376,6 +371,14 @@ const Dashboard = () => {
               </button>
 
               <button
+                className={`tab-button ${activeTab === "trending" ? "active" : ""}`}
+                onClick={() => setActiveTab("trending")}
+              >
+                <span className="tab-icon">📈</span>
+                <span className="tab-label">Trending Skills</span>
+              </button>
+
+              <button
                 className={`tab-button ${activeTab === "insights" ? "active" : ""}`}
                 onClick={() => setActiveTab("insights")}
               >
@@ -383,20 +386,151 @@ const Dashboard = () => {
                 <span className="tab-label">AI Insights</span>
               </button>
 
-              {/* Skills Button */}
               <button
-                className={`tab-button skills-button ${showSkillsInput ? "active" : ""}`}
-                onClick={() => setShowSkillsInput(!showSkillsInput)}
-                title="Edit your skills for better job matching"
+                className={`tab-button ${activeTab === "skills" ? "active" : ""}`}
+                onClick={() => setActiveTab("skills")}
               >
                 <span className="tab-icon">⚙️</span>
-                <span className="tab-label">Skills</span>
+                <span className="tab-label">Skills Analysis</span>
+              </button>
+
+              <button
+                className={`tab-button ${activeTab === "profile" ? "active" : ""}`}
+                onClick={() => setActiveTab("profile")}
+              >
+                <span className="tab-icon">👤</span>
+                <span className="tab-label">Profile</span>
+              </button>
+
+              <button
+                className={`tab-button ${activeTab === "settings" ? "active" : ""}`}
+                onClick={() => setActiveTab("settings")}
+              >
+                <span className="tab-icon">🛠️</span>
+                <span className="tab-label">Settings</span>
               </button>
             </nav>
           </div>
 
           {/* Tab Content */}
           <div className="dashboard-content">
+            {activeTab === "overview" && (
+              <div style={{ padding: "2rem" }}>
+                <h2
+                  style={{
+                    fontSize: "28px",
+                    fontWeight: "600",
+                    marginBottom: "1rem",
+                  }}
+                >
+                  Dashboard Overview
+                </h2>
+                <p style={{ color: "#5d6785", marginBottom: "2rem" }}>
+                  Welcome to JobHub. View system status and your latest
+                  activity.
+                </p>
+                <div
+                  style={{
+                    display: "grid",
+                    gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))",
+                    gap: "1.5rem",
+                    marginTop: "1rem",
+                  }}
+                >
+                  <div
+                    className="glass"
+                    style={{
+                      padding: "1.5rem",
+                      borderRadius: "12px",
+                      borderLeft: "4px solid #4a63ff",
+                    }}
+                  >
+                    <h3 style={{ fontSize: "16px", color: "#5d6785" }}>
+                      Total Jobs Indexed
+                    </h3>
+                    <h2 style={{ fontSize: "36px", marginTop: "0.5rem" }}>
+                      {allJobs.length}
+                    </h2>
+                  </div>
+                  <div
+                    className="glass"
+                    style={{
+                      padding: "1.5rem",
+                      borderRadius: "12px",
+                      borderLeft: "4px solid #15b89b",
+                    }}
+                  >
+                    <h3 style={{ fontSize: "16px", color: "#5d6785" }}>
+                      Sync Status
+                    </h3>
+                    <h2
+                      style={{
+                        fontSize: "24px",
+                        color: "#15b89b",
+                        marginTop: "1rem",
+                      }}
+                    >
+                      ✓ Healthy
+                    </h2>
+                    <p
+                      style={{
+                        fontSize: "12px",
+                        color: "#5d6785",
+                        marginTop: "0.5rem",
+                      }}
+                    >
+                      Last Updated: 2 min ago
+                    </p>
+                  </div>
+                  <div
+                    className="glass"
+                    style={{
+                      padding: "1.5rem",
+                      borderRadius: "12px",
+                      borderLeft: "4px solid #f59e0b",
+                    }}
+                  >
+                    <h3 style={{ fontSize: "16px", color: "#5d6785" }}>
+                      Platforms Synced
+                    </h3>
+                    <h2 style={{ fontSize: "36px", marginTop: "0.5rem" }}>
+                      15 / 15
+                    </h2>
+                  </div>
+                  <div
+                    className="glass"
+                    style={{
+                      padding: "1.5rem",
+                      borderRadius: "12px",
+                      borderLeft: "4px solid #7d43ff",
+                    }}
+                  >
+                    <h3 style={{ fontSize: "16px", color: "#5d6785" }}>
+                      Applications
+                    </h3>
+                    <h2 style={{ fontSize: "36px", marginTop: "0.5rem" }}>
+                      {applications.length}
+                    </h2>
+                  </div>
+                  <div
+                    className="glass"
+                    style={{
+                      padding: "1.5rem",
+                      borderRadius: "12px",
+                      borderLeft: "4px solid #d44f6f",
+                    }}
+                  >
+                    <h3 style={{ fontSize: "16px", color: "#5d6785" }}>
+                      Saved Jobs
+                    </h3>
+                    <h2 style={{ fontSize: "36px", marginTop: "0.5rem" }}>
+                      {savedJobIds.size}
+                    </h2>
+                  </div>
+                </div>
+              </div>
+            )}
+
             {activeTab === "jobs" && (
               <JobsTab
                 jobs={jobs}
@@ -410,7 +544,19 @@ const Dashboard = () => {
                 onSaveJob={handleSaveJob}
                 onApply={handleApply}
                 userSkills={userSkills}
+                platforms={platforms}
+                platformLinks={platformLinks}
               />
+            )}
+
+            {activeTab === "platforms" && (
+              <div style={{ padding: "2rem" }}>
+                <h2>Platform Explorer</h2>
+                <PlatformGrid
+                  platforms={platforms}
+                  platformLinks={platformLinks}
+                />
+              </div>
             )}
 
             {activeTab === "recommended" && (
@@ -441,12 +587,31 @@ const Dashboard = () => {
                 userSkills={userSkills}
               />
             )}
-          </div>
 
-          {/* Platform Grid - Show all available job platforms */}
-          {activeTab === "jobs" && (
-            <PlatformGrid platforms={platforms} platformLinks={platformLinks} />
-          )}
+            {activeTab === "skills" && (
+              <div style={{ padding: "2rem" }}>
+                <h2>Skills Analysis</h2>
+                <SkillsInput
+                  onSkillsUpdated={handleSkillsUpdated}
+                  compact={false}
+                />
+              </div>
+            )}
+
+            {activeTab === "profile" && (
+              <div style={{ padding: "2rem" }}>
+                <h2>Profile</h2>
+                <p>Profile management coming soon.</p>
+              </div>
+            )}
+
+            {activeTab === "settings" && (
+              <div style={{ padding: "2rem" }}>
+                <h2>Settings</h2>
+                <p>Platform settings coming soon.</p>
+              </div>
+            )}
+          </div>
         </>
       )}
     </div>

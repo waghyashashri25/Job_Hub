@@ -19,22 +19,18 @@ const Navbar = () => {
   return (
     <nav className="navbar">
       <div className="navbar-inner">
-        <Link to="/jobs" className="navbar-brand">
-          JobHub
-        </Link>
+        <div className="navbar-left">
+          <Link to="/jobs" className="navbar-brand">
+            JobHub
+          </Link>
+        </div>
 
         <div className="navbar-menu">
           <NavLink
             to="/jobs"
             className={({ isActive }) => `nav-link ${isActive ? "active" : ""}`}
           >
-            Jobs
-          </NavLink>
-          <NavLink
-            to="/applications"
-            className={({ isActive }) => `nav-link ${isActive ? "active" : ""}`}
-          >
-            Applications
+            Dashboard
           </NavLink>
           {userRole === "ADMIN" && (
             <NavLink
@@ -46,6 +42,8 @@ const Navbar = () => {
               Admin
             </NavLink>
           )}
+        </div>
+        <div className="navbar-right">
           <button onClick={handleLogout} className="btn-logout" type="button">
             Logout
           </button>

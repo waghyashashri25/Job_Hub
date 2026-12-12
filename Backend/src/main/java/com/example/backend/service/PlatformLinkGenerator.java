@@ -43,7 +43,30 @@ public class PlatformLinkGenerator {
    */
   private String generateSearchUrl(Platform platform, String keyword, String location)
       throws UnsupportedEncodingException {
+    
+    // Replace location spaces with dashes for Naukri specifically
+    String naukriKeyword = keyword.replace("+", "-");
+    String naukriLocation = location.replace("+", "-");
+
     switch (platform) {
+      case LINKEDIN:
+        return String.format("https://www.linkedin.com/jobs/search/?keywords=%s&location=%s", keyword, location);
+
+      case INDEED:
+        return String.format("https://www.indeed.com/jobs?q=%s&l=%s", keyword, location);
+
+      case NAUKRI:
+        return String.format("https://www.naukri.com/%s-jobs-in-%s", naukriKeyword, naukriLocation);
+
+      case FOUNDIT:
+        return String.format("https://www.foundit.com/srp/results?query=%s&locations=%s", keyword, location);
+
+      case SHINE:
+        return String.format("https://www.shine.com/job-search/%s-jobs-in-%s", naukriKeyword, naukriLocation);
+
+      case APNA:
+        return String.format("https://apna.co/jobs?search=true&text=%s&location=%s", keyword, location);
+
       case GLASSDOOR:
         return String.format("%s?keyword=%s&location=%s", platform.getBaseUrl(), keyword, location);
 
@@ -53,29 +76,14 @@ public class PlatformLinkGenerator {
       case TIMESJOBS:
         return String.format("%s?keyword=%s&location=%s", platform.getBaseUrl(), keyword, location);
 
-      case SIMPLYHIRED:
-        return String.format("%s?q=%s&l=%s", platform.getBaseUrl(), keyword, location);
-
       case WELLFOUND:
         return String.format("%s?query=%s&locale=%s", platform.getBaseUrl(), keyword, location);
 
-      case DICE:
-        return String.format("%s?query=%s&Location=%s", platform.getBaseUrl(), keyword, location);
+      case INTERNSHALA:
+        return String.format("%s/internships/keywords-%s", platform.getBaseUrl(), keyword);
 
-      case FLIPKART_CAREERS:
-        return platform.getBaseUrl() + "?keyword=" + keyword;
-
-      case AMAZON_JOBS:
-        return platform.getBaseUrl() + "?keyword=" + keyword;
-
-      case GOOGLE_CAREERS:
-        return platform.getBaseUrl();
-
-      case GITHUB_JOBS:
-        return String.format("%s?description=%s&location=%s", platform.getBaseUrl(), keyword, location);
-
-      case STACK_OVERFLOW:
-        return String.format("%s?tab=newest&q=%s", platform.getBaseUrl(), keyword);
+      case UNSTOP:
+        return String.format("%s/jobs?q=%s", platform.getBaseUrl(), keyword);
 
       default:
         return platform.getBaseUrl();

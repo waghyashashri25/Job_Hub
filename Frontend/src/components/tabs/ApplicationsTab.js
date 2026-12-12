@@ -61,6 +61,108 @@ const ApplicationsTab = ({ applications, onUpdateStatus }) => {
 
       {applications.length > 0 ? (
         <>
+          {/* Advanced Metrics */}
+          <div
+            style={{
+              display: "grid",
+              gridTemplateColumns: "repeat(4, 1fr)",
+              gap: "1.5rem",
+              marginBottom: "2rem",
+            }}
+          >
+            <div
+              className="glass"
+              style={{
+                padding: "1.5rem",
+                borderRadius: "12px",
+                borderLeft: "4px solid #4a63ff",
+                background: "white",
+              }}
+            >
+              <h3 style={{ fontSize: "14px", color: "#5d6785" }}>
+                Applications Sent
+              </h3>
+              <h2 style={{ fontSize: "28px", marginTop: "0.5rem" }}>
+                {applicationsByStatus["APPLIED"].length +
+                  applicationsByStatus["INTERVIEW"].length +
+                  applicationsByStatus["OFFER"].length +
+                  applicationsByStatus["REJECTED"].length}
+              </h2>
+            </div>
+            <div
+              className="glass"
+              style={{
+                padding: "1.5rem",
+                borderRadius: "12px",
+                borderLeft: "4px solid #8b5cf6",
+                background: "white",
+              }}
+            >
+              <h3 style={{ fontSize: "14px", color: "#5d6785" }}>
+                Interview Rate
+              </h3>
+              <h2 style={{ fontSize: "28px", marginTop: "0.5rem" }}>
+                {applications.length > 0
+                  ? Math.round(
+                      ((applicationsByStatus["INTERVIEW"].length +
+                        applicationsByStatus["OFFER"].length) /
+                        applications.length) *
+                        100,
+                    )
+                  : 0}
+                %
+              </h2>
+            </div>
+            <div
+              className="glass"
+              style={{
+                padding: "1.5rem",
+                borderRadius: "12px",
+                borderLeft: "4px solid #17b890",
+                background: "white",
+              }}
+            >
+              <h3 style={{ fontSize: "14px", color: "#5d6785" }}>
+                Success Rate
+              </h3>
+              <h2 style={{ fontSize: "28px", marginTop: "0.5rem" }}>
+                {applications.length > 0
+                  ? Math.round(
+                      (applicationsByStatus["OFFER"].length /
+                        applications.length) *
+                        100,
+                    )
+                  : 0}
+                %
+              </h2>
+            </div>
+            <div
+              className="glass"
+              style={{
+                padding: "1.5rem",
+                borderRadius: "12px",
+                borderLeft: "4px solid #f59e0b",
+                background: "white",
+              }}
+            >
+              <h3 style={{ fontSize: "14px", color: "#5d6785" }}>
+                Response Rate
+              </h3>
+              <h2 style={{ fontSize: "28px", marginTop: "0.5rem" }}>
+                {applications.length > 0
+                  ? Math.round(
+                      ((applicationsByStatus["INTERVIEW"].length +
+                        applicationsByStatus["OFFER"].length +
+                        applicationsByStatus["REJECTED"].length) /
+                        applications.length) *
+                        100,
+                    )
+                  : 0}
+                %
+              </h2>
+            </div>
+          </div>
+
           {/* Summary Cards */}
           <div className="summary-cards">
             {Object.entries(statusConfig).map(([status, config]) => (

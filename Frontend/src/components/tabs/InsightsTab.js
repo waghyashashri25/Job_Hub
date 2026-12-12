@@ -38,25 +38,67 @@ const InsightsTab = ({ jobs, savedJobIds, userSkills = [] }) => {
       low: enrichedJobs.filter((j) => j.analysis.matchPercentage < 50).length,
     };
 
-    // Top matching jobs
-    const topMatches = enrichedJobs
-      .sort((a, b) => b.analysis.matchPercentage - a.analysis.matchPercentage)
+    const allMissingSkills = {};
+    const allMatchedSkills = {};
+    const allSkills = {};
+    const roles = {};
+    const platformsCount = {};
+
+    enrichedJobs.forEach((job) => {
+      // Platform trends
+      const source = job.source || "Unknown";
+      platformsCount[source] = (platformsCount[source] || 0) + 1;
+
+      // Roles
+      if (job.title) {
+        // simple normalizer
+        const normalizedTitle = job.title
+          .replace(/senior|junior|lead|manager/gi, "")
+          .trim();
+        roles[normalizedTitle] = (roles[normalizedTitle] || 0) + 1;
+      }
+
+      if (job.analysis && job.analysis.skillGap) {
+        job.analysis.skillGap.matched.forEach((s) => {
+          allMatchedSkills[s] = (allMatchedSkills[s] || 0) + 1;
+          allSkills[s] = (allSkills[s] || 0) + 1;
+        });
+        job.analysis.skillGap.missing.forEach((s) => {
+          allMissingSkills[s] = (allMissingSkills[s] || 0) + 1;
+          allSkills[s] = (allSkills[s] || 0) + 1;
+        });
+      }
+    });
+
+    const topMatchedSkills = Object.entries(allMatchedSkills)
+      .sort((a, b) => b[1] - a[1])
       .slice(0, 5);
 
-    // Best interview probability
-    const bestOpportunities = enrichedJobs
-      .sort(
-        (a, b) =>
-          b.analysis.interviewProbability - a.analysis.interviewProbability,
-      )
+    const topMissingSkills = Object.entries(allMissingSkills)
+      .sort((a, b) => b[1] - a[1])
       .slice(0, 5);
+
+    const trendingTech = Object.entries(allSkills)
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 5);
+
+    const inDemandRoles = Object.entries(roles)
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 5);
+
+    const platformTrends = Object.entries(platformsCount).sort(
+      (a, b) => b[1] - a[1],
+    );
 
     return {
       avgMatch,
       avgInterview,
       matchDistribution,
-      topMatches,
-      bestOpportunities,
+      topMatchedSkills,
+      topMissingSkills,
+      trendingTech,
+      inDemandRoles,
+      platformTrends,
       totalJobs: enrichedJobs.length,
     };
   }, [jobs, userSkills]);

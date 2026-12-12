@@ -106,27 +106,77 @@ export const getUserProfile = () => {
  * @returns {number} Match percentage (0-100)
  */
 export const calculateMatchPercentage = (job, userSkills = null) => {
+  const profile = getUserProfile();
   if (!userSkills) {
-    const profile = getUserProfile();
     userSkills = profile.skills || [];
   }
 
   if (!job || !job.description) return 0;
 
+  let totalScore = 0;
+
+  // 1. Skill Similarity (40% weight)
   const requiredSkills = extractSkillsFromJob(job.description);
-  if (requiredSkills.length === 0) return 50; // Default if we can't extract skills
+  let skillScore = 0;
+  if (requiredSkills.length > 0) {
+    const matchedSkills = requiredSkills.filter((skill) =>
+      userSkills.some(
+        (userSkill) => userSkill.toLowerCase() === skill.toLowerCase(),
+      ),
+    );
+    skillScore = (matchedSkills.length / requiredSkills.length) * 40;
+  } else {
+    skillScore = 20; // Default average score if no specific skills found
+  }
+  totalScore += skillScore;
 
-  const matchedSkills = requiredSkills.filter((skill) =>
-    userSkills.some(
-      (userSkill) => userSkill.toLowerCase() === skill.toLowerCase(),
-    ),
-  );
+  // 2. Keyword/Title Relevance (30% weight)
+  let titleScore = 0;
+  if (job.title && profile.jobTitle) {
+    const jobTitleWords = job.title.toLowerCase().split(/\s+/);
+    const profileTitleWords = profile.jobTitle.toLowerCase().split(/\s+/);
+    const matchedWords = jobTitleWords.filter((w) =>
+      profileTitleWords.includes(w),
+    );
+    if (matchedWords.length > 0) {
+      titleScore = Math.min(
+        (matchedWords.length / profileTitleWords.length) * 30,
+        30,
+      );
+    }
+  } else {
+    titleScore = 15;
+  }
+  totalScore += titleScore;
 
-  const matchPercentage = Math.round(
-    (matchedSkills.length / requiredSkills.length) * 100,
-  );
+  // 3. Location Match (20% weight)
+  let locationScore = 0;
+  if (job.location && profile.location) {
+    if (job.location.toLowerCase().includes(profile.location.toLowerCase())) {
+      locationScore = 20;
+    } else if (
+      job.location.toLowerCase().includes("remote") ||
+      job.location.toLowerCase().includes("work from home")
+    ) {
+      locationScore = 15; // Remote gets good score everywhere
+    }
+  } else if (
+    job.location &&
+    (job.location.toLowerCase().includes("remote") ||
+      job.location.toLowerCase().includes("work from home"))
+  ) {
+    locationScore = 15;
+  } else {
+    locationScore = 10;
+  }
+  totalScore += locationScore;
 
-  return Math.min(100, matchPercentage + 10); // Add small buffer for other factors
+  // 4. Platform/Recency Relevance (10% weight)
+  let recencyScore = 10;
+  // Could check dates, but assume active jobs have base 10
+  totalScore += recencyScore;
+
+  return Math.max(10, Math.min(100, Math.round(totalScore)));
 };
 
 /**
@@ -174,19 +224,16 @@ export const calculateInterviewProbability = (
   matchPercentage,
   skillGap = null,
 ) => {
-  let probability = matchPercentage * 0.6; // 60% weighted on match
+  let probability = matchPercentage * 0.7; // 70% weighted on match
 
   if (skillGap && skillGap.totalRequired > 0) {
     // Add bonus for high skill coverage
     const coverage = skillGap.totalMatched / skillGap.totalRequired;
-    const coverageBonus = coverage * 40; // Up to 40% bonus
+    const coverageBonus = coverage * 30; // Up to 30% bonus
     probability += coverageBonus;
   }
 
-  // Add randomness to make it realistic (±5%)
-  const randomVariance = (Math.random() - 0.5) * 10;
-  probability += randomVariance;
-
+  // Purely deterministic
   return Math.min(100, Math.max(0, Math.round(probability)));
 };
 
