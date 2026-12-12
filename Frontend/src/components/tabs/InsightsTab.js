@@ -54,8 +54,11 @@ const InsightsTab = ({ jobs, savedJobIds, userSkills = [] }) => {
         // simple normalizer
         const normalizedTitle = job.title
           .replace(/senior|junior|lead|manager/gi, "")
+          .replace(/\s+/g, " ")
           .trim();
-        roles[normalizedTitle] = (roles[normalizedTitle] || 0) + 1;
+        if (normalizedTitle) {
+          roles[normalizedTitle] = (roles[normalizedTitle] || 0) + 1;
+        }
       }
 
       if (job.analysis && job.analysis.skillGap) {
@@ -90,10 +93,23 @@ const InsightsTab = ({ jobs, savedJobIds, userSkills = [] }) => {
       (a, b) => b[1] - a[1],
     );
 
+    const topMatches = [...enrichedJobs]
+      .sort((a, b) => b.analysis.matchPercentage - a.analysis.matchPercentage)
+      .slice(0, 5);
+
+    const bestOpportunities = [...enrichedJobs]
+      .sort(
+        (a, b) =>
+          b.analysis.interviewProbability - a.analysis.interviewProbability,
+      )
+      .slice(0, 5);
+
     return {
       avgMatch,
       avgInterview,
       matchDistribution,
+      topMatches,
+      bestOpportunities,
       topMatchedSkills,
       topMissingSkills,
       trendingTech,
@@ -201,7 +217,7 @@ const InsightsTab = ({ jobs, savedJobIds, userSkills = [] }) => {
         <h2>🏆 Your Best Matches</h2>
         <div className="top-matches-list">
           {insights.topMatches.map((job, idx) => (
-            <div key={job.id} className="match-item">
+            <div key={job.id ?? `match-${idx}`} className="match-item">
               <div className="match-rank">#{idx + 1}</div>
               <div className="match-info">
                 <h4>{job.title}</h4>
@@ -229,7 +245,7 @@ const InsightsTab = ({ jobs, savedJobIds, userSkills = [] }) => {
         <h2>⭐ Best Opportunities (By Interview Chance)</h2>
         <div className="opportunities-list">
           {insights.bestOpportunities.map((job, idx) => (
-            <div key={job.id} className="opportunity-item">
+            <div key={job.id ?? `opp-${idx}`} className="opportunity-item">
               <div className="opp-header">
                 <div className="opp-info">
                   <h4>{job.title}</h4>
@@ -288,6 +304,62 @@ const InsightsTab = ({ jobs, savedJobIds, userSkills = [] }) => {
                   </div>
                 )}
               </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Market & Skill Trends */}
+      <section className="insights-section">
+        <h2>📈 Market &amp; Skill Trends</h2>
+        <div className="metrics-grid">
+          {[
+            {
+              title: "Top Matched Skills",
+              items: insights.topMatchedSkills,
+              tagClass: "matched",
+            },
+            {
+              title: "Most Requested Missing Skills",
+              items: insights.topMissingSkills,
+              tagClass: "missing",
+            },
+            {
+              title: "Trending Tech",
+              items: insights.trendingTech,
+              tagClass: "",
+            },
+            {
+              title: "In-Demand Roles",
+              items: insights.inDemandRoles,
+              tagClass: "",
+            },
+            {
+              title: "Jobs by Platform",
+              items: insights.platformTrends.slice(0, 5),
+              tagClass: "",
+            },
+          ].map(({ title, items, tagClass }) => (
+            <div
+              key={title}
+              className="metric-card"
+              style={{ textAlign: "left" }}
+            >
+              <p className="metric-label">{title}</p>
+              {items.length > 0 ? (
+                <div className="skill-tags">
+                  {items.map(([label, count]) => (
+                    <span
+                      key={label}
+                      className={`skill-tag ${tagClass}`.trim()}
+                    >
+                      {label} ({count})
+                    </span>
+                  ))}
+                </div>
+              ) : (
+                <p className="metric-description">No data available</p>
+              )}
             </div>
           ))}
         </div>

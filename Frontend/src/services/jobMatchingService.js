@@ -307,7 +307,7 @@ export const saveUserProfile = (profile) => {
   }
 };
 
-export default {
+const jobMatchingService = {
   extractSkillsFromJob,
   getUserProfile,
   calculateMatchPercentage,
@@ -318,3 +318,5 @@ export default {
   enrichJobWithAnalysis,
   saveUserProfile,
 };
+
+export default jobMatchingService;

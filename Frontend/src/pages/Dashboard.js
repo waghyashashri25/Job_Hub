@@ -17,7 +17,6 @@ const Dashboard = () => {
   const [activeTab, setActiveTab] = useState("overview");
   const [jobs, setJobs] = useState([]);
   const [allJobs, setAllJobs] = useState([]);
-  const [searchResults, setSearchResults] = useState([]);
   const [isSearching, setIsSearching] = useState(false);
   const [savedJobIds, setSavedJobIds] = useState(new Set());
   const [applications, setApplications] = useState([]);
@@ -25,7 +24,6 @@ const Dashboard = () => {
   const [error, setError] = useState("");
   const [sources, setSources] = useState([]);
   const [userSkills, setUserSkills] = useState([]);
-  const [showSkillsInput, setShowSkillsInput] = useState(false);
   const [initError, setInitError] = useState(null);
   const [platforms, setPlatforms] = useState([]);
   const [platformLinks, setPlatformLinks] = useState({});
@@ -170,7 +168,6 @@ const Dashboard = () => {
       }
 
       // Set jobs to search results (don't apply local filters)
-      setSearchResults(results);
       setJobs(results);
 
       // UPDATE PLATFORM LINKS WITH SEARCH PARAMETERS ✅
@@ -198,7 +195,6 @@ const Dashboard = () => {
    */
   const handleClearSearch = async () => {
     setIsSearching(false);
-    setSearchResults([]);
     setJobs(allJobs);
     setError("");
     // Reset platform links to default (no search params)
