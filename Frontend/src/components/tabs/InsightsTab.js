@@ -31,11 +31,63 @@ const InsightsTab = ({ jobs, savedJobIds, userSkills = [] }) => {
       low: enrichedJobs.filter((j) => j.analysis.matchPercentage < 50).length,
     };
 
-    const topMatches = enrichedJobs
+    const allMissingSkills = {};
+    const allMatchedSkills = {};
+    const allSkills = {};
+    const roles = {};
+    const platformsCount = {};
+
+    enrichedJobs.forEach((job) => {
+      const source = job.source || "Unknown";
+      platformsCount[source] = (platformsCount[source] || 0) + 1;
+
+      if (job.title) {
+        const normalizedTitle = job.title
+          .replace(/senior|junior|lead|manager/gi, "")
+          .replace(/\s+/g, " ")
+          .trim();
+        if (normalizedTitle) {
+          roles[normalizedTitle] = (roles[normalizedTitle] || 0) + 1;
+        }
+      }
+
+      if (job.analysis && job.analysis.skillGap) {
+        job.analysis.skillGap.matched.forEach((s) => {
+          allMatchedSkills[s] = (allMatchedSkills[s] || 0) + 1;
+          allSkills[s] = (allSkills[s] || 0) + 1;
+        });
+        job.analysis.skillGap.missing.forEach((s) => {
+          allMissingSkills[s] = (allMissingSkills[s] || 0) + 1;
+          allSkills[s] = (allSkills[s] || 0) + 1;
+        });
+      }
+    });
+
+    const topMatchedSkills = Object.entries(allMatchedSkills)
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 5);
+
+    const topMissingSkills = Object.entries(allMissingSkills)
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 5);
+
+    const trendingTech = Object.entries(allSkills)
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 5);
+
+    const inDemandRoles = Object.entries(roles)
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 5);
+
+    const platformTrends = Object.entries(platformsCount).sort(
+      (a, b) => b[1] - a[1],
+    );
+
+    const topMatches = [...enrichedJobs]
       .sort((a, b) => b.analysis.matchPercentage - a.analysis.matchPercentage)
       .slice(0, 5);
 
-    const bestOpportunities = enrichedJobs
+    const bestOpportunities = [...enrichedJobs]
       .sort(
         (a, b) =>
           b.analysis.interviewProbability - a.analysis.interviewProbability
@@ -48,6 +100,11 @@ const InsightsTab = ({ jobs, savedJobIds, userSkills = [] }) => {
       matchDistribution,
       topMatches,
       bestOpportunities,
+      topMatchedSkills,
+      topMissingSkills,
+      trendingTech,
+      inDemandRoles,
+      platformTrends,
       totalJobs: enrichedJobs.length,
     };
   }, [jobs, userSkills]);
@@ -132,6 +189,79 @@ const InsightsTab = ({ jobs, savedJobIds, userSkills = [] }) => {
                 <span style={{ fontSize: "1.35rem", fontWeight: 800, color: "#2563eb" }}>{job.analysis.matchPercentage}%</span>
                 <span style={{ display: "block", fontSize: "0.72rem", color: "#64748b", textTransform: "uppercase" }}>Match</span>
               </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Best Opportunities by Interview Chance */}
+      <section className="insights-section">
+        <h2 style={{ fontSize: "1.25rem", fontWeight: 800, color: "#0f172a", marginBottom: "1.25rem" }}>
+          Best Opportunities (By Interview Chance)
+        </h2>
+        <div style={{ display: "grid", gap: "1rem" }}>
+          {insights.bestOpportunities.map((job, idx) => (
+            <div
+              key={job.id ? `opp-${job.id}` : `opp-${idx}`}
+              style={{
+                background: "#f8fafc",
+                border: "1px solid #e2e8f0",
+                padding: "1.25rem",
+                borderRadius: "12px",
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                gap: "1rem",
+                flexWrap: "wrap",
+              }}
+            >
+              <div>
+                <h4 style={{ fontSize: "1.05rem", fontWeight: 700, color: "#0f172a", margin: "0 0 2px" }}>{job.title}</h4>
+                <p style={{ color: "#64748b", fontSize: "0.88rem", margin: 0 }}>{job.company} • {job.location}</p>
+              </div>
+              <div style={{ display: "flex", gap: "1.25rem", alignItems: "center" }}>
+                <div style={{ textAlign: "right" }}>
+                  <span style={{ fontSize: "1.15rem", fontWeight: 800, color: job.analysis.confidenceColor }}>{job.analysis.matchPercentage}%</span>
+                  <span style={{ display: "block", fontSize: "0.7rem", color: "#64748b", textTransform: "uppercase" }}>Match</span>
+                </div>
+                <div style={{ textAlign: "right" }}>
+                  <span style={{ fontSize: "1.25rem", fontWeight: 800, color: "#0f172a" }}>{job.analysis.interviewProbability}%</span>
+                  <span style={{ display: "block", fontSize: "0.7rem", color: "#64748b", textTransform: "uppercase" }}>Interview</span>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Market & Skill Trends */}
+      <section className="insights-section">
+        <h2 style={{ fontSize: "1.25rem", fontWeight: 800, color: "#0f172a", marginBottom: "1.25rem" }}>
+          Market &amp; Skill Trends
+        </h2>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: "1rem" }}>
+          {[
+            { title: "Top Matched Skills", items: insights.topMatchedSkills, tagClass: "matched" },
+            { title: "Most Requested Missing Skills", items: insights.topMissingSkills, tagClass: "missing" },
+            { title: "Trending Tech", items: insights.trendingTech, tagClass: "" },
+            { title: "In-Demand Roles", items: insights.inDemandRoles, tagClass: "" },
+            { title: "Jobs by Platform", items: insights.platformTrends.slice(0, 5), tagClass: "" },
+          ].map(({ title, items, tagClass }) => (
+            <div key={title} style={{ background: "#f8fafc", border: "1px solid #e2e8f0", padding: "1.25rem", borderRadius: "12px" }}>
+              <p style={{ color: "#64748b", fontSize: "0.8rem", fontWeight: 700, textTransform: "uppercase", margin: "0 0 0.75rem" }}>
+                {title}
+              </p>
+              {items.length > 0 ? (
+                <div className="skill-tags">
+                  {items.map(([label, count]) => (
+                    <span key={label} className={`skill-tag ${tagClass}`.trim()}>
+                      {label} ({count})
+                    </span>
+                  ))}
+                </div>
+              ) : (
+                <p style={{ color: "#64748b", fontSize: "0.85rem", margin: 0 }}>No data available</p>
+              )}
             </div>
           ))}
         </div>

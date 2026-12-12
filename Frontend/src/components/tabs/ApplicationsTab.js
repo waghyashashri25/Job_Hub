@@ -269,6 +269,70 @@ const ApplicationsTab = ({ applications = [], onUpdateStatus, onRefresh }) => {
 
       {applications.length > 0 ? (
         <>
+          {/* Pipeline Performance Metrics */}
+          {(() => {
+            const sentCount = applications.length - (statusCounts.SAVED || 0);
+            const positivePipelineCount =
+              (statusCounts.INTERVIEW || 0) +
+              (statusCounts.OFFER || 0) +
+              (statusCounts.HIRED || 0);
+            const offerCount =
+              (statusCounts.OFFER || 0) + (statusCounts.HIRED || 0);
+            const responseCount =
+              positivePipelineCount +
+              (statusCounts.SHORTLISTED || 0) +
+              (statusCounts.REJECTED || 0);
+
+            const metricCards = [
+              { label: "Applications Sent", value: sentCount, accent: "#2563eb" },
+              {
+                label: "Interview Rate",
+                value: `${Math.round((positivePipelineCount / applications.length) * 100)}%`,
+                accent: "#7c3aed",
+              },
+              {
+                label: "Success Rate",
+                value: `${Math.round((offerCount / applications.length) * 100)}%`,
+                accent: "#059669",
+              },
+              {
+                label: "Response Rate",
+                value: `${Math.round((responseCount / applications.length) * 100)}%`,
+                accent: "#d97706",
+              },
+            ];
+
+            return (
+              <div
+                style={{
+                  display: "grid",
+                  gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))",
+                  gap: "1rem",
+                }}
+              >
+                {metricCards.map(({ label, value, accent }) => (
+                  <div
+                    key={label}
+                    style={{
+                      padding: "1.25rem",
+                      borderRadius: "12px",
+                      border: "1px solid #e2e8f0",
+                      borderLeft: `4px solid ${accent}`,
+                      background: "#ffffff",
+                    }}
+                  >
+                    <p style={{ fontSize: "0.82rem", fontWeight: 700, color: "#64748b", textTransform: "uppercase", margin: 0 }}>
+                      {label}
+                    </p>
+                    <p style={{ fontSize: "1.75rem", fontWeight: 800, color: "#0f172a", margin: "0.35rem 0 0" }}>
+                      {value}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            );
+          })()}
+
           {/* Summary Cards */}
           <div className="summary-cards">
             <div
